@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusFlow - 뽀모도로 타이머 & ASMR 사운드 믹서</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="background-decorations">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <i data-lucide="compass" class="logo-icon"></i>
+                <h1>FocusFlow</h1>
+            </div>
+            <div class="info-area">
+                <div class="live-clock" id="live-clock">12:00:00 PM</div>
+                <div class="divider"></div>
+                <button id="theme-btn" class="icon-btn" aria-label="테마 변경">
+                    <i data-lucide="moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Left Panel: Pomodoro Timer -->
+            <section class="panel timer-panel">
+                <div class="mode-selector">
+                    <button class="mode-btn active" data-mode="pomodoro">Focus</button>
+                    <button class="mode-btn" data-mode="shortBreak">Short Break</button>
+                    <button class="mode-btn" data-mode="longBreak">Long Break</button>
+                </div>
+
+                <div class="timer-display-container">
+                    <svg class="progress-ring" width="280" height="280">
+                        <circle class="progress-ring-bg" stroke="rgba(255, 255, 255, 0.05)" stroke-width="8" fill="transparent" r="120" cx="140" cy="140" />
+                        <circle class="progress-ring-bar" id="timer-progress" stroke="var(--primary-glow)" stroke-width="8" stroke-dasharray="754" stroke-dashoffset="0" stroke-linecap="round" fill="transparent" r="120" cx="140" cy="140" />
+                    </svg>
+                    <div class="timer-text-overlay">
+                        <span class="timer-digits" id="timer-digits">25:00</span>
+                        <span class="timer-status" id="timer-status">준비 완료</span>
+                    </div>
+                </div>
+
+                <div class="timer-controls">
+                    <button id="start-pause-btn" class="control-btn primary">
+                        <i data-lucide="play" id="play-icon"></i>
+                        <span id="start-pause-text">시작</span>
+                    </button>
+                    <button id="reset-btn" class="control-btn secondary" aria-label="초기화">
+                        <i data-lucide="rotate-ccw"></i>
+                    </button>
+                    <button id="skip-btn" class="control-btn secondary" aria-label="건너뛰기">
+                        <i data-lucide="skip-forward"></i>
+                    </button>
+                </div>
+
+                <div class="stats-footer">
+                    <div class="stat-box">
+                        <span class="stat-label">오늘 완료한 세션</span>
+                        <span class="stat-value" id="completed-sessions">0</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">총 몰입 시간</span>
+                        <span class="stat-value" id="total-focus-time">0분</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Tasks & Ambient Sounds -->
+            <section class="panel right-panel">
+                <!-- Navigation Tabs -->
+                <div class="tab-header">
+                    <button class="tab-btn active" data-tab="tasks">
+                        <i data-lucide="check-square" class="tab-icon"></i> 할 일
+                    </button>
+                    <button class="tab-btn" data-tab="sounds">
+                        <i data-lucide="music" class="tab-icon"></i> ASMR 믹서
+                    </button>
+                </div>
+
+                <!-- Tab Content: Tasks -->
+                <div class="tab-content active" id="tab-tasks">
+                    <div class="todo-input-container">
+                        <input type="text" id="new-todo-input" placeholder="여기에 오늘의 집중 과제를 입력하세요..." autocomplete="off">
+                        <button id="add-todo-btn" aria-label="할 일 추가">
+                            <i data-lucide="plus"></i>
+                        </button>
+                    </div>
+
+                    <div class="todo-list-wrapper">
+                        <ul class="todo-list" id="todo-list">
+                            <!-- JS will populate tasks here -->
+                        </ul>
+                        <div class="empty-state" id="todo-empty-state">
+                            <i data-lucide="clipboard-list" class="empty-icon"></i>
+                            <p>할 일이 없습니다. 집중할 작업을 추가해보세요!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Content: ASMR Sounds -->
+                <div class="tab-content" id="tab-sounds">
+                    <div class="sounds-intro">
+                        <p>Web Audio로 실시간 합성되는 자연의 소리를 믹스해 보세요.</p>
+                        <button id="audio-master-toggle" class="master-audio-btn">
+                            <i data-lucide="volume-x" id="master-audio-icon"></i>
+                            <span id="master-audio-text">사운드 시스템 활성화</span>
+                        </button>
+                    </div>
+
+                    <div class="sound-mixer-grid">
+                        <!-- Sound Card: Pink Rain -->
+                        <div class="sound-card" id="card-rain">
+                            <div class="sound-info">
+                                <div class="sound-icon-box">
+                                    <i data-lucide="cloud-rain"></i>
+                                </div>
+                                <div class="sound-detail">
+                                    <h3>포근한 빗소리</h3>
+                                    <p>창밖의 차분한 빗소리</p>
+                                </div>
+                            </div>
+                            <div class="sound-controls">
+                                <button class="sound-toggle-btn" data-sound="rain" aria-label="토글">
+                                    <i data-lucide="play"></i>
+                                </button>
+                                <input type="range" class="sound-slider" data-sound="rain" min="0" max="1" step="0.05" value="0.5" disabled>
+                            </div>
+                        </div>
+
+                        <!-- Sound Card: Campfire -->
+                        <div class="sound-card" id="card-fire">
+                            <div class="sound-info">
+                                <div class="sound-icon-box">
+                                    <i data-lucide="flame"></i>
+                                </div>
+                                <div class="sound-detail">
+                                    <h3>모닥불 소리</h3>
+                                    <p>타닥타닥 장작 타는 소리</p>
+                                </div>
+                            </div>
+                            <div class="sound-controls">
+                                <button class="sound-toggle-btn" data-sound="fire" aria-label="토글">
+                                    <i data-lucide="play"></i>
+                                </button>
+                                <input type="range" class="sound-slider" data-sound="fire" min="0" max="1" step="0.05" value="0.5" disabled>
+                            </div>
+                        </div>
+
+                        <!-- Sound Card: Forest -->
+                        <div class="sound-card" id="card-forest">
+                            <div class="sound-info">
+                                <div class="sound-icon-box">
+                                    <i data-lucide="trees"></i>
+                                </div>
+                                <div class="sound-detail">
+                                    <h3>숲속의 새소리</h3>
+                                    <p>평화로운 아침 숲속 조류음</p>
+                                </div>
+                            </div>
+                            <div class="sound-controls">
+                                <button class="sound-toggle-btn" data-sound="forest" aria-label="토글">
+                                    <i data-lucide="play"></i>
+                                </button>
+                                <input type="range" class="sound-slider" data-sound="forest" min="0" max="1" step="0.05" value="0.5" disabled>
+                            </div>
+                        </div>
+
+                        <!-- Sound Card: River -->
+                        <div class="sound-card" id="card-river">
+                            <div class="sound-info">
+                                <div class="sound-icon-box">
+                                    <i data-lucide="waves"></i>
+                                </div>
+                                <div class="sound-detail">
+                                    <h3>시원한 시냇물</h3>
+                                    <p>흐르는 맑은 계곡 물소리</p>
+                                </div>
+                            </div>
+                            <div class="sound-controls">
+                                <button class="sound-toggle-btn" data-sound="river" aria-label="토글">
+                                    <i data-lucide="play"></i>
+                                </button>
+                                <input type="range" class="sound-slider" data-sound="river" min="0" max="1" step="0.05" value="0.4" disabled>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <i data-lucide="bell" class="toast-icon"></i>
+            <span id="toast-message">알림 메시지</span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
